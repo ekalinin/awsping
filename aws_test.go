@@ -328,3 +328,34 @@ func TestAWSRegionsSetDefaultTarget(t *testing.T) {
 		t.Errorf("failed: wrong url\ngot=%s\nneed=%s", got, want)
 	}
 }
+
+func TestAWSRegionsFilter(t *testing.T) {
+	regions := GetRegions()
+
+	tests := []struct {
+		selector string
+		want     []string
+	}{
+		{"us-", []string{"us-east-1", "us-east-2", "us-west-1", "us-west-2"}},
+		{"us-east-1,eu-west-1", []string{"eu-west-1", "us-east-1"}},
+		{" US-WEST-2 , sa-", []string{"sa-east-1", "us-west-2"}},
+		{"us-,us-east-1", []string{"us-east-1", "us-east-2", "us-west-1", "us-west-2"}},
+		{"xx-", []string{}},
+	}
+
+	for _, tt := range tests {
+		got := []string{}
+		for _, r := range regions.Filter(tt.selector) {
+			got = append(got, r.Code)
+		}
+		if strings.Join(got, ",") != strings.Join(tt.want, ",") {
+			t.Errorf("Filter(%q):\ngot=%v\nwant=%v", tt.selector, got, tt.want)
+		}
+	}
+
+	for _, selector := range []string{"", " , "} {
+		if got := regions.Filter(selector); len(got) != len(regions) {
+			t.Errorf("Filter(%q): got %d regions, want all %d", selector, len(got), len(regions))
+		}
+	}
+}

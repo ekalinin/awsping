@@ -2,6 +2,7 @@ package awsping
 
 import (
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 )
@@ -248,4 +249,30 @@ func (rs AWSRegions) SetTarget(fn func(r *AWSRegion)) {
 	for i := range rs {
 		fn(&rs[i])
 	}
+}
+
+// Filter returns the regions whose code starts with one of the
+// comma-separated selectors, e.g. "us-" or "us-east-1,eu-". The original
+// order is kept. An empty selector returns all regions.
+func (rs AWSRegions) Filter(selector string) AWSRegions {
+	var prefixes []string
+	for _, p := range strings.Split(selector, ",") {
+		if p = strings.ToLower(strings.TrimSpace(p)); p != "" {
+			prefixes = append(prefixes, p)
+		}
+	}
+	if len(prefixes) == 0 {
+		return rs
+	}
+
+	filtered := AWSRegions{}
+	for _, r := range rs {
+		for _, p := range prefixes {
+			if strings.HasPrefix(r.Code, p) {
+				filtered = append(filtered, r)
+				break
+			}
+		}
+	}
+	return filtered
 }
