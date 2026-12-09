@@ -152,6 +152,8 @@ Usage of ./awsping:
     	Use https transport (default is tcp)
   -list-regions
     	Show list of regions
+  -regions string
+    	Comma-separated region code prefixes to check, e.g. us-,eu-west-1 (default all)
   -repeats int
     	Number of repeats (default 1)
   -service string

@@ -16,6 +16,7 @@ var (
 	verbose     = flag.Int("verbose", 0, "Verbosity level (0: name-latency); 1: code-name-latency; 2: code-name-tries-avg")
 	service     = flag.String("service", "dynamodb", "AWS Service: ec2, sdb, sns, sqs, ...")
 	listRegions = flag.Bool("list-regions", false, "Show list of regions")
+	regionsSel  = flag.String("regions", "", "Comma-separated region code prefixes to check, e.g. us-,eu-west-1 (default all)")
 )
 
 func main() {
@@ -26,7 +27,11 @@ func main() {
 		os.Exit(0)
 	}
 
-	regions := awsping.GetRegions()
+	regions := awsping.GetRegions().Filter(*regionsSel)
+	if len(regions) == 0 {
+		_, _ = fmt.Fprintf(os.Stderr, "no regions match %q (see -list-regions)\n", *regionsSel)
+		os.Exit(1)
+	}
 
 	if *listRegions {
 		lo := awsping.NewOutput(awsping.ShowOnlyRegions, 0)
